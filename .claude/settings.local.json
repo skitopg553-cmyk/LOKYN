@@ -4,7 +4,11 @@
       "Bash(cd C:\\\\Users\\\\cerqueira ruben\\\\Desktop\\\\LOKYN\\\\lokyn-habit-spark-main-main:*)",
       "Bash(cd:*)",
       "Bash(head:*)",
-      "Bash(cd \"/c/Users/cerqueira ruben/Desktop/LOKYN/lokyn-habit-spark-main-main\" && npm run build 2>&1)"
+      "Bash(cd \"/c/Users/cerqueira ruben/Desktop/LOKYN/lokyn-habit-spark-main-main\" && npm run build 2>&1)",
+      "Bash(cd \"C:\\\\Users\\\\cerqueira ruben\\\\Desktop\\\\LOKYN-app\" && npm uninstall lovable-tagger 2>&1)",
+      "Bash(cd \"C:\\\\Users\\\\cerqueira ruben\\\\Desktop\\\\LOKYN-app\" && npx tsc --noEmit 2>&1)",
+      "Bash(cd C:\\\\Users\\\\cerqueira ruben\\\\Desktop\\\\LOKYN-app:*)",
+      "Bash(cd \"C:\\\\Users\\\\cerqueira ruben\\\\Desktop\\\\LOKYN-app\" && git push 2>&1)"
     ]
   }
 }

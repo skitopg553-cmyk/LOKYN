@@ -113,7 +113,7 @@ const OnboardingPage = () => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
       queryClient.invalidateQueries({ queryKey: ["profile-prenom"] });
       queryClient.invalidateQueries({ queryKey: ["today-habits"] });
-      navigate("/home");
+      window.location.href = "/";
     } catch (e: any) {
       toast.error(e.message || "Erreur lors de la sauvegarde.");
     } finally {

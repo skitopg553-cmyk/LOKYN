@@ -181,16 +181,15 @@ export function useCompleteHabit(
       if (!existing) {
         const { error } = await supabase.from("completions").insert({ habit_id: habitId, date: dateStr, user_id: userId } as any);
         if (error) throw error;
-      }
 
-      const { data: habit } = await supabase.from("habits").select("xp_estime").eq("id", habitId).maybeSingle() as any;
-      if (habit) {
-        const { data: profileData } = await supabase.from("user_profile").select("xp_total").eq("id", userId).maybeSingle() as any;
-        const newXp = (profileData?.xp_total || 0) + habit.xp_estime;
-        const newNiveau = Math.floor(newXp / 100) + 1;
-        const updatePayload: any = { xp_total: newXp, niveau: newNiveau };
-
-        await supabase.from("user_profile").update(updatePayload).eq("id", userId) as any;
+        // Appel simultané pour incrémenter 'xp_total' dans 'user_profile'
+        const xpToAdd = xpEstime || 0;
+        if (xpToAdd > 0) {
+          const { data: profileData } = await supabase.from("user_profile").select("xp_total").eq("id", userId).maybeSingle() as any;
+          const newXp = (profileData?.xp_total || 0) + xpToAdd;
+          const newNiveau = Math.floor(newXp / 100) + 1;
+          await supabase.from("user_profile").update({ xp_total: newXp, niveau: newNiveau }).eq("id", userId) as any;
+        }
       }
 
       await updateStreak(userId);
@@ -239,14 +238,12 @@ export function useCompleteHabit(
       const { error } = await (supabase.from("completions").delete().eq("habit_id", habitId).eq("date", dateStr) as any);
       if (error) throw error;
 
-      const { data: habit } = await supabase.from("habits").select("xp_estime").eq("id", habitId).maybeSingle() as any;
-      if (habit) {
+      const xpToRemove = xpEstime || 0;
+      if (xpToRemove > 0) {
         const { data: profileData } = await supabase.from("user_profile").select("xp_total").eq("id", userId).maybeSingle() as any;
-        const newXp = Math.max(0, (profileData?.xp_total || 0) - habit.xp_estime);
+        const newXp = Math.max(0, (profileData?.xp_total || 0) - xpToRemove);
         const newNiveau = Math.max(1, Math.floor(newXp / 100) + 1);
-        const updatePayload: any = { xp_total: newXp, niveau: newNiveau };
-
-        await supabase.from("user_profile").update(updatePayload).eq("id", userId) as any;
+        await supabase.from("user_profile").update({ xp_total: newXp, niveau: newNiveau }).eq("id", userId) as any;
       }
 
       await updateStreak(userId);
