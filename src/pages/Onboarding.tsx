@@ -91,12 +91,9 @@ const OnboardingPage = () => {
   const handleFinish = async () => {
     setLoading(true);
     try {
-      const record = user?.id
-        ? { auth_id: user.id, prenom: prenom.trim() || "Toi", objectifs: selectedObj }
-        : { id: "local_user", prenom: prenom.trim() || "Toi", objectifs: selectedObj };
-
-      const conflictCol = user?.id ? "auth_id" : "id";
-      await (supabase.from("user_profile").upsert(record as any, { onConflict: conflictCol }) as any);
+      const userId = user?.id ?? "local_user";
+      const record = { id: userId, prenom: prenom.trim() || "Toi", objectifs: selectedObj };
+      await (supabase.from("user_profile").upsert(record as any, { onConflict: "id" }) as any);
 
       // Create habits
       const habitsToCreate = suggestedHabits.filter(h => h.checked);
@@ -113,6 +110,7 @@ const OnboardingPage = () => {
         });
       }
 
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       queryClient.invalidateQueries({ queryKey: ["profile-prenom"] });
       queryClient.invalidateQueries({ queryKey: ["today-habits"] });
       navigate("/home");

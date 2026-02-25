@@ -24,7 +24,8 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
             return data?.prenom ?? null;
         },
         enabled: !!session,
-        staleTime: 30000,
+        staleTime: 0,
+        refetchOnWindowFocus: false,
     });
 
     if (loading || (session && prenomLoading)) {
